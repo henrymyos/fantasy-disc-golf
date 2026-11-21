@@ -338,7 +338,7 @@ export default async function MyMatchupPage({
               <div className="h-full bg-[#36D7B7]" style={{ width: `${t2WinPct}%` }} />
             </div>
             <div className="flex justify-between text-[10px] uppercase tracking-wider mt-2">
-              <span className="text-[#4B3DFF] font-semibold">Win {t1WinPct}%</span>
+              <span className="text-[#8A80FF] font-semibold">Win {t1WinPct}%</span>
               <span className="text-[#36D7B7] font-semibold">Win {t2WinPct}%</span>
             </div>
           </div>

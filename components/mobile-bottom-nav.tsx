@@ -51,7 +51,7 @@ export function MobileBottomNav({ leagues = [] }: { leagues?: LeagueLink[] }) {
 
   const tabClass = (active: boolean) =>
     `flex flex-col items-center gap-0.5 flex-1 py-2 text-[10px] font-semibold transition ${
-      active ? "text-[#4B3DFF]" : "text-gray-400 hover:text-white"
+      active ? "text-[#8A80FF]" : "text-gray-400 hover:text-white"
     }`;
 
   return (
@@ -104,7 +104,7 @@ export function MobileBottomNav({ leagues = [] }: { leagues?: LeagueLink[] }) {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={lg.logoUrl} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0 bg-white/10" />
                       ) : (
-                        <span className="w-8 h-8 rounded-lg bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#4B3DFF] font-black text-sm shrink-0">
+                        <span className="w-8 h-8 rounded-lg bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#8A80FF] font-black text-sm shrink-0">
                           {lg.name?.[0]?.toUpperCase() ?? "?"}
                         </span>
                       )}

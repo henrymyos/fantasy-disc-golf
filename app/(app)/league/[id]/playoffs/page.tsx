@@ -127,7 +127,7 @@ export default async function PlayoffsPage({ params }: { params: Promise<{ id: s
                   key={t.teamId}
                   className={`contents ${i === bracketSize ? "[&>*]:border-t [&>*]:border-dashed [&>*]:border-[#4B3DFF]/40 [&>*]:pt-2" : ""}`}
                 >
-                  <span className={`py-1.5 font-mono ${inBracket ? "text-[#4B3DFF]" : "text-gray-500"}`}>#{i + 1}</span>
+                  <span className={`py-1.5 font-mono ${inBracket ? "text-[#8A80FF]" : "text-gray-500"}`}>#{i + 1}</span>
                   <span className={`py-1.5 truncate ${inBracket ? "text-white" : "text-gray-300"}`}>{t.teamName}</span>
                   <span className="py-1.5 text-right text-gray-300">{t.wins}-{t.losses}</span>
                   <span className="py-1.5 text-right text-gray-400">{t.points.toFixed(0)}</span>

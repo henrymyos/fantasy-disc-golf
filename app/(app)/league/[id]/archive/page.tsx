@@ -65,7 +65,7 @@ export default async function ArchivePage({
             >
               <button
                 type="submit"
-                className="text-xs bg-[#4B3DFF]/15 hover:bg-[#4B3DFF]/25 border border-[#4B3DFF]/30 text-[#4B3DFF] hover:text-white font-semibold px-4 py-2 rounded-lg transition"
+                className="text-xs bg-[#4B3DFF]/15 hover:bg-[#4B3DFF]/25 border border-[#4B3DFF]/30 text-[#8A80FF] hover:text-white font-semibold px-4 py-2 rounded-lg transition"
               >
                 Snapshot current season
               </button>
@@ -195,7 +195,7 @@ function ArchiveDetails({
                 <span
                   className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded"
                   style={{
-                    color: pick.division === "MPO" ? "#4B3DFF" : "#36D7B7",
+                    color: pick.division === "MPO" ? "#8A80FF" : "#36D7B7",
                     background: pick.division === "MPO" ? "#4B3DFF20" : "#36D7B720",
                   }}
                 >

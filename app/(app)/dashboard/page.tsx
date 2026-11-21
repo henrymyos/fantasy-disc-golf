@@ -60,7 +60,7 @@ export default async function DashboardPage({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">
-            {greeting}, <span className="text-[#4B3DFF]">{username}</span>
+            {greeting}, <span className="text-[#8A80FF]">{username}</span>
           </h1>
           <p className="text-gray-400 text-sm mt-0.5">Here&apos;s what&apos;s happening in your leagues.</p>
         </div>
@@ -109,13 +109,13 @@ export default async function DashboardPage({
                   className="w-11 h-11 rounded-xl object-cover shrink-0 bg-white/10"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-xl bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#4B3DFF] font-black text-lg shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#8A80FF] font-black text-lg shrink-0">
                   {league.name?.[0]?.toUpperCase() ?? "?"}
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-white font-semibold truncate group-hover:text-[#4B3DFF] transition">
+                  <h3 className="text-white font-semibold truncate group-hover:text-[#8A80FF] transition">
                     {league.name}
                   </h3>
                   {league.isCommissioner && (
@@ -153,7 +153,7 @@ function DraftBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; className: string }> = {
     pending: { label: "Draft Pending", className: "bg-yellow-500/20 text-yellow-400" },
     in_progress: { label: "Draft Live", className: "bg-green-500/20 text-green-400" },
-    complete: { label: "Season Active", className: "bg-[#4B3DFF]/20 text-[#4B3DFF]" },
+    complete: { label: "Season Active", className: "bg-[#4B3DFF]/20 text-[#8A80FF]" },
   };
   const badge = map[status] ?? map.pending;
   return (

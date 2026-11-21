@@ -34,8 +34,8 @@ export function ScoringRules({
         <p className="text-sm text-gray-300 font-medium mb-2">Lineup Structure</p>
         <div className="flex gap-4">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-sm font-bold text-[#4B3DFF]">{mpoStarters}</span>
-            <span className="text-[#4B3DFF] text-sm font-semibold">MPO starters</span>
+            <span className="w-8 h-8 rounded-lg bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-sm font-bold text-[#8A80FF]">{mpoStarters}</span>
+            <span className="text-[#8A80FF] text-sm font-semibold">MPO starters</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-8 h-8 rounded-lg bg-[#36D7B7]/20 border border-[#36D7B7]/30 flex items-center justify-center text-sm font-bold text-[#36D7B7]">{fpoStarters}</span>
@@ -95,7 +95,7 @@ export function ScoringRules({
       <p className="text-gray-400 text-xs">Tied finishes each earn the full points for the position they tied for.</p>
       <div style={{ display: "flex", flexDirection: "row", gap: "16px" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p className="text-sm font-medium text-[#4B3DFF] mb-3 flex items-center gap-2">
+          <p className="text-sm font-medium text-[#8A80FF] mb-3 flex items-center gap-2">
             MPO Placement
             <span className="text-xs text-gray-400 font-normal">{mpoStarters} starters</span>
           </p>

@@ -433,7 +433,7 @@ export default async function LineupsPage({
       <span
         className="w-12 shrink-0 text-center text-xs font-bold uppercase tracking-wide py-1 rounded-lg"
         style={{
-          color: r.division === "MPO" ? "#4B3DFF" : "#36D7B7",
+          color: r.division === "MPO" ? "#8A80FF" : "#36D7B7",
           background: `${r.division === "MPO" ? "#4B3DFF" : "#36D7B7"}20`,
         }}
       >

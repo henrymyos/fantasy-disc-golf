@@ -957,7 +957,7 @@ function MatchupRow({
             <div className="h-full bg-[#36D7B7]" style={{ width: `${team2WinPct}%` }} />
           </div>
           <div className="flex justify-between text-[10px] uppercase tracking-wider mt-1.5">
-            <span className="text-[#4B3DFF] font-semibold">{team1WinPct}%</span>
+            <span className="text-[#8A80FF] font-semibold">{team1WinPct}%</span>
             <span className="text-[#36D7B7] font-semibold">{team2WinPct}%</span>
           </div>
         </div>

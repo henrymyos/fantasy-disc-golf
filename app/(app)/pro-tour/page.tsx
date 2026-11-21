@@ -12,7 +12,7 @@ function eventTier(event: DgptEvent): { label: string; color: string } {
   if (MAJOR_SLUGS.has(event.slug)) {
     return { label: "Major", color: "bg-yellow-500/20 text-yellow-400" };
   }
-  return { label: "Elite Series", color: "bg-[#4B3DFF]/20 text-[#4B3DFF]" };
+  return { label: "Elite Series", color: "bg-[#4B3DFF]/20 text-[#8A80FF]" };
 }
 
 export default async function ProTourPage() {
