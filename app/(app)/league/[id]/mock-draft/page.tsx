@@ -131,7 +131,7 @@ export default async function MockDraftHubPage({
                       <span
                         className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                           isAuction
-                            ? "text-[#4B3DFF] bg-[#4B3DFF]/10 border-[#4B3DFF]/30"
+                            ? "text-[#8A80FF] bg-[#4B3DFF]/10 border-[#4B3DFF]/30"
                             : "text-gray-300 bg-white/5 border-white/10"
                         }`}
                       >

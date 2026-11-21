@@ -68,7 +68,7 @@ export default async function DivisionsAndMatchupsPage({
             <form action={regenerateMatchupsAction.bind(null, Number(id))}>
               <button
                 type="submit"
-                className="bg-[#4B3DFF]/15 hover:bg-[#4B3DFF]/25 border border-[#4B3DFF]/30 text-[#4B3DFF] hover:text-white text-sm font-semibold px-3 py-2 rounded-lg transition"
+                className="bg-[#4B3DFF]/15 hover:bg-[#4B3DFF]/25 border border-[#4B3DFF]/30 text-[#8A80FF] hover:text-white text-sm font-semibold px-3 py-2 rounded-lg transition"
               >
                 Regenerate
               </button>

@@ -53,7 +53,7 @@ export function WeeklyRecapCard({
           <ul className="space-y-2">
             {bullets.map((line, i) => (
               <li key={i} className="flex gap-2.5 text-gray-300 text-sm leading-relaxed">
-                <span className="text-[#4B3DFF] mt-[1px] shrink-0" aria-hidden>
+                <span className="text-[#8A80FF] mt-[1px] shrink-0" aria-hidden>
                   ▸
                 </span>
                 <span>{renderBold(line, `b${i}`)}</span>

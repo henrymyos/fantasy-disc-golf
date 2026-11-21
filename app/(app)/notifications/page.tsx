@@ -30,7 +30,7 @@ export default async function NotificationsPage() {
             <form action={markAllNotificationsRead}>
               <button
                 type="submit"
-                className="text-xs text-[#4B3DFF] border border-[#4B3DFF]/40 hover:border-[#4B3DFF] hover:bg-[#4B3DFF]/10 px-3 py-1.5 rounded-full transition"
+                className="text-xs text-[#8A80FF] border border-[#4B3DFF]/40 hover:border-[#4B3DFF] hover:bg-[#4B3DFF]/10 px-3 py-1.5 rounded-full transition"
               >
                 Mark all read
               </button>

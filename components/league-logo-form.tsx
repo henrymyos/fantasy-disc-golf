@@ -78,7 +78,7 @@ export function LeagueLogoForm({
             className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-white/10"
           />
         ) : (
-          <div className="w-20 h-20 rounded-2xl bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#4B3DFF] font-black text-3xl shrink-0">
+          <div className="w-20 h-20 rounded-2xl bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#8A80FF] font-black text-3xl shrink-0">
             {initial}
           </div>
         )}

@@ -84,7 +84,7 @@ export function RankingsEditor({
                 <span
                   className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded"
                   style={{
-                    color: p.division === "MPO" ? "#4B3DFF" : "#36D7B7",
+                    color: p.division === "MPO" ? "#8A80FF" : "#36D7B7",
                     background: p.division === "MPO" ? "rgba(75,61,255,0.18)" : "rgba(54,215,183,0.15)",
                   }}
                 >
@@ -149,7 +149,7 @@ export function RankingsEditor({
               <span
                 className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded"
                 style={{
-                  color: p.division === "MPO" ? "#4B3DFF" : "#36D7B7",
+                  color: p.division === "MPO" ? "#8A80FF" : "#36D7B7",
                   background: p.division === "MPO" ? "rgba(75,61,255,0.18)" : "rgba(54,215,183,0.15)",
                 }}
               >

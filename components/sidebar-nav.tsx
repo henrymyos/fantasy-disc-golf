@@ -50,7 +50,7 @@ export function SidebarNav({ leagues = [] }: { leagues?: LeagueLink[] }) {
                       className="w-5 h-5 rounded object-cover shrink-0 bg-white/10"
                     />
                   ) : (
-                    <span className="w-5 h-5 rounded bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#4B3DFF] font-black text-[10px] shrink-0">
+                    <span className="w-5 h-5 rounded bg-[#4B3DFF]/20 border border-[#4B3DFF]/30 flex items-center justify-center text-[#8A80FF] font-black text-[10px] shrink-0">
                       {lg.name?.[0]?.toUpperCase() ?? "?"}
                     </span>
                   )}

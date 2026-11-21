@@ -564,7 +564,7 @@ export function MockAuction({
                   <p className="text-white font-bold text-xl">{nominatedPlayer.name}</p>
                   <p
                     className="text-xs mt-0.5 font-bold uppercase tracking-wider"
-                    style={{ color: nominatedPlayer.division === "MPO" ? "#4B3DFF" : "#36D7B7" }}
+                    style={{ color: nominatedPlayer.division === "MPO" ? "#8A80FF" : "#36D7B7" }}
                   >
                     {nominatedPlayer.division}
                     {nominatedPlayer.overallRank != null && (
@@ -651,7 +651,7 @@ export function MockAuction({
                     <span
                       className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0"
                       style={{
-                        color: p.division === "MPO" ? "#4B3DFF" : "#36D7B7",
+                        color: p.division === "MPO" ? "#8A80FF" : "#36D7B7",
                         background: p.division === "MPO" ? "rgba(75,61,255,0.18)" : "rgba(54,215,183,0.15)",
                       }}
                     >

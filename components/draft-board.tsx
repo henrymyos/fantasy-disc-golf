@@ -74,7 +74,7 @@ function getPickNumber(
 }
 
 function divColor(division: string) {
-  return division === "MPO" ? "text-[#4B3DFF]" : "text-[#36D7B7]";
+  return division === "MPO" ? "text-[#8A80FF]" : "text-[#36D7B7]";
 }
 
 function divBg(division: string): string {
