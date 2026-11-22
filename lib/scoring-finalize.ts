@@ -93,8 +93,12 @@ export async function finalizeWeekScoresCore(
   const starterIdsByTeam = new Map<number, number[]>();
   const teamIds = new Set<number>([...rowsByTeam.keys(), ...allByTeam.keys()]);
   const scoredFromSnapshot = new Set<number>();
-  for (const teamId of teamIds) {
-    const snapshot = await getLineupSnapshot(admin, leagueId, teamId, week);
+  // One snapshot read per team, fetched in parallel rather than one round trip after another.
+  const snapshots = await Promise.all(
+    [...teamIds].map((teamId) => getLineupSnapshot(admin, leagueId, teamId, week)),
+  );
+  [...teamIds].forEach((teamId, i) => {
+    const snapshot = snapshots[i];
     if (snapshot) scoredFromSnapshot.add(teamId);
     const ids = snapshot
       ? snapshot.starters.map((s) => s.player_id)
@@ -103,12 +107,13 @@ export async function finalizeWeekScoresCore(
     let sum = 0;
     for (const pid of ids) sum += playerPoints[pid] ?? 0;
     teamScores[teamId] = sum;
-  }
+  });
 
   // Record each team's scored lineup so past-week views can show the real
   // historical lineup after rosters change. Best-effort: the table may not
   // exist until the 2026-08 migration runs.
   try {
+    const snapshotRows = [];
     for (const [teamId, all] of allByTeam) {
       // Already have the historical lineup for this team — leave it alone
       // rather than rewriting its bench from today's roster.
@@ -123,10 +128,11 @@ export async function finalizeWeekScoresCore(
         return { player_id: pid, slot, order: perDivCount[slot] };
       });
       const bench = all.map((p) => p.player_id).filter((pid) => !idSet.has(pid));
-      await admin.from("lineup_snapshots").upsert(
-        { league_id: leagueId, team_id: teamId, week, lineup: { starters, bench } },
-        { onConflict: "league_id,team_id,week" },
-      );
+      snapshotRows.push({ league_id: leagueId, team_id: teamId, week, lineup: { starters, bench } });
+    }
+    // One batched upsert instead of one per team.
+    if (snapshotRows.length > 0) {
+      await admin.from("lineup_snapshots").upsert(snapshotRows, { onConflict: "league_id,team_id,week" });
     }
   } catch {
     // snapshots are a nice-to-have; never block finalize on them
@@ -138,14 +144,18 @@ export async function finalizeWeekScoresCore(
     .eq("league_id", leagueId)
     .eq("week", week);
 
-  for (const m of matchups ?? []) {
-    await admin.from("matchups").update({
-      team1_score: teamScores[m.team1_id] ?? 0,
-      team2_score: teamScores[m.team2_id] ?? 0,
-      is_final: true,
-      finalized_at: new Date().toISOString(),
-    }).eq("id", m.id);
-  }
+  // Each matchup has its own scores, so these stay separate updates, sent in parallel.
+  const finalizedAt = new Date().toISOString();
+  await Promise.all(
+    (matchups ?? []).map((m) =>
+      admin.from("matchups").update({
+        team1_score: teamScores[m.team1_id] ?? 0,
+        team2_score: teamScores[m.team2_id] ?? 0,
+        is_final: true,
+        finalized_at: finalizedAt,
+      }).eq("id", m.id),
+    ),
+  );
 
   if (recap) await generateWeeklyRecap(admin, leagueId, week, tournamentIds);
 
