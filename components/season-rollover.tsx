@@ -100,7 +100,7 @@ export function SeasonRollover({
           <span className="text-white font-mono font-semibold">{nextYear}</span> to confirm.
         </p>
         <div className="flex items-center gap-2">
-          <input
+          <input aria-label={`Type ${nextYear} to confirm`}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder={String(nextYear)}

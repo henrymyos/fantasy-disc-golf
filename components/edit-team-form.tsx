@@ -51,7 +51,7 @@ export function EditTeamForm({
         <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 block">
           Team name
         </label>
-        <input
+        <input aria-label="Team name"
           type="text"
           value={name}
           maxLength={30}
@@ -84,7 +84,7 @@ export function EditTeamForm({
                       {p.division}
                     </span>
                   </div>
-                  <input
+                  <input aria-label={`Nickname for ${p.name}`}
                     type="text"
                     value={nicknames[p.id] ?? ""}
                     maxLength={24}

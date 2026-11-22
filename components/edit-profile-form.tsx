@@ -185,7 +185,7 @@ export function EditProfileForm({
           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 block">
             Display name
           </label>
-          <input
+          <input aria-label="Display name"
             type="text"
             value={username}
             maxLength={20}

@@ -62,7 +62,7 @@ export default async function ScoringPage({ params }: { params: Promise<{ id: st
             }}
             className="flex gap-2"
           >
-            <input
+            <input aria-label="Tournament name"
               name="tournamentName"
               required
               placeholder="Tournament name..."

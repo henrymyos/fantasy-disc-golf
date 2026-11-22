@@ -71,7 +71,7 @@ export default function NewLeaguePage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">Max Teams</label>
-              <select name="maxTeams" defaultValue="8" className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#4B3DFF] transition">
+              <select aria-label="Max Teams" name="maxTeams" defaultValue="8" className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#4B3DFF] transition">
                 {[4,6,8,10,12,14,16].map(n => (
                   <option key={n} value={n}>{n}{n === 8 ? " ★" : ""}</option>
                 ))}
@@ -79,7 +79,7 @@ export default function NewLeaguePage() {
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Roster Size</label>
-              <select
+              <select aria-label="Roster Size"
                 name="rosterSize"
                 value={rosterSize}
                 onChange={(e) => setRosterSize(Number(e.target.value))}
@@ -137,7 +137,7 @@ function Field({ label, name, placeholder, error }: { label: string; name: strin
   return (
     <div>
       <label className="block text-sm text-gray-400 mb-1">{label}</label>
-      <input
+      <input aria-label={label}
         name={name}
         required
         className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-[#4B3DFF] transition"

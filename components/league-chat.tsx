@@ -614,7 +614,7 @@ export function LeagueChat({
         {/* Composer — Sleeper-style rounded pill with a send icon. */}
         <div className="border-t border-white/5 p-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
           <div className="flex items-center gap-1.5 bg-[#0f1117] border border-white/10 rounded-full pl-3 pr-1.5 py-1 focus-within:border-[#4B3DFF] transition-colors">
-            <input
+            <input aria-label="Message"
               type="text"
               value={body}
               onChange={(e) => setBody(e.target.value)}

@@ -34,7 +34,7 @@ export function DivisionsEditor({
       {members.map((m) => (
         <div key={m.id} className="flex items-center gap-3">
           <span className="text-white text-sm flex-1 truncate">{m.team_name}</span>
-          <input
+          <input aria-label={`Division for ${m.team_name}`}
             defaultValue={m.division_name ?? ""}
             placeholder="No division"
             onBlur={(e) => {

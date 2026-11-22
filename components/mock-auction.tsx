@@ -599,7 +599,7 @@ export function MockAuction({
                     Bid ${myMinBid}
                   </button>
                   <span className="text-gray-500 text-xs">or</span>
-                  <input
+                  <input aria-label="Bid amount"
                     type="number"
                     min={myMinBid}
                     max={myMaxBid}
@@ -625,7 +625,7 @@ export function MockAuction({
           ) : isMyNomination ? (
             <div className="bg-[#0f1117] rounded-2xl p-5 border border-[#36D7B7]/30 space-y-3">
               <p className="text-[#36D7B7] font-semibold text-sm">Your turn to nominate</p>
-              <input
+              <input aria-label="Search players"
                 type="text"
                 placeholder="Search players..."
                 value={search}
@@ -661,7 +661,7 @@ export function MockAuction({
                 ))}
               </div>
               <div className="flex items-center gap-2 pt-1 flex-wrap">
-                <input
+                <input aria-label="Opening bid"
                   type="number"
                   min={1}
                   max={myMaxBid}
