@@ -126,7 +126,7 @@ export function RankingsEditor({
       <div className="bg-[#1a1d23] rounded-2xl p-4 border border-white/5 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <p className="text-white font-semibold text-sm">Pool</p>
-          <input
+          <input aria-label="Search pool"
             type="text"
             placeholder="Search..."
             value={filter}

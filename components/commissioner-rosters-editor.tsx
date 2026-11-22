@@ -115,7 +115,7 @@ function TeamCard({
                 {p.division}
               </span>
               <span className="text-white text-sm font-medium flex-1 truncate">{p.playerName}</span>
-              <select
+              <select aria-label={`Move ${p.playerName}`}
                 disabled={rowBusy}
                 value=""
                 onChange={(e) => {
@@ -139,7 +139,7 @@ function TeamCard({
       </ul>
 
       <div className="px-5 py-3 border-t border-white/5 flex items-center gap-2">
-        <select
+        <select aria-label="Add player"
           value={addPlayerId}
           onChange={(e) => setAddPlayerId(e.target.value ? Number(e.target.value) : "")}
           className="flex-1 text-xs bg-[#0f1117] border border-white/10 hover:border-white/30 rounded-lg px-2 py-2 text-gray-300 cursor-pointer"

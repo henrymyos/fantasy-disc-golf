@@ -24,7 +24,7 @@ function JoinLeagueForm() {
         <form action={action} className="space-y-5">
           <div>
             <label className="block text-sm text-gray-400 mb-1">Invite Code</label>
-            <input
+            <input aria-label="Invite Code"
               name="inviteCode"
               required
               defaultValue={prefilledCode}
@@ -41,7 +41,7 @@ function JoinLeagueForm() {
 
           <div>
             <label className="block text-sm text-gray-400 mb-1">Your Team Name</label>
-            <input
+            <input aria-label="Your Team Name"
               name="teamName"
               required
               className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-[#4B3DFF] transition"

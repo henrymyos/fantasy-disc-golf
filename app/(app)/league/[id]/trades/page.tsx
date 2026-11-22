@@ -834,7 +834,7 @@ export default function TradesPage({ params }: { params: Promise<{ id: string }>
         })}
       </div>
 
-      <input
+      <input aria-label="Add a message (optional)"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Add a message (optional)"

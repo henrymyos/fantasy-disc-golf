@@ -96,7 +96,7 @@ function MatchupRow({
 
   return (
     <div className="flex items-center gap-2 bg-[#0f1117] border border-white/5 rounded-xl p-3">
-      <select
+      <select aria-label="Team 1"
         value={matchup.team1_id}
         disabled={matchup.is_final || pending}
         onChange={(e) => change(1, Number(e.target.value))}
@@ -110,7 +110,7 @@ function MatchupRow({
         ))}
       </select>
       <span className="text-gray-400 text-xs px-1">vs</span>
-      <select
+      <select aria-label="Team 2"
         value={matchup.team2_id}
         disabled={matchup.is_final || pending}
         onChange={(e) => change(2, Number(e.target.value))}

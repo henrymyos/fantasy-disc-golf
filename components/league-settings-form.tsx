@@ -76,7 +76,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
     <form action={action} className="space-y-5">
       <div>
         <label className="block text-sm text-gray-400 mb-1">League Name</label>
-        <input
+        <input aria-label="League Name"
           name="name"
           defaultValue={initial.name}
           required
@@ -88,7 +88,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm text-gray-400 mb-1">Max Teams</label>
-          <select
+          <select aria-label="Max Teams"
             name="maxTeams"
             defaultValue={initial.maxTeams}
             className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#4B3DFF] transition"
@@ -100,7 +100,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
         </div>
         <div>
           <label className="block text-sm text-gray-400 mb-1">Roster Size</label>
-          <select
+          <select aria-label="Roster Size"
             name="rosterSize"
             value={rosterSize}
             onChange={(e) => setRosterSize(Number(e.target.value))}
@@ -139,7 +139,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
 
       <div>
         <label className="block text-sm text-gray-400 mb-1">Weekly scoring</label>
-        <select
+        <select aria-label="Weekly scoring"
           name="scoringMode"
           defaultValue={initial.scoringMode}
           className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#4B3DFF] transition"
@@ -155,7 +155,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
 
       <div>
         <label className="block text-sm text-gray-400 mb-1">Keepers per team</label>
-        <input
+        <input aria-label="Keepers per team"
           type="number"
           name="keepersPerTeam"
           min={0}
@@ -170,7 +170,7 @@ export function LeagueSettingsForm({ leagueId, initial }: Props) {
 
       <div>
         <label className="block text-sm text-gray-400 mb-1">Waiver order</label>
-        <select
+        <select aria-label="Waiver order"
           name="waiverOrderMode"
           defaultValue={initial.waiverOrderMode}
           className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#4B3DFF] transition"

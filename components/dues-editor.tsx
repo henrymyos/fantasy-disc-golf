@@ -87,14 +87,14 @@ export function DuesEditor({
             {splits.map((s, i) => (
               <div key={i} className="flex items-center gap-2">
                 <span className="text-gray-400 text-xs w-16">Place</span>
-                <input
+                <input aria-label="Place"
                   type="number"
                   min={1}
                   value={s.place}
                   onChange={(e) => updateSplit(i, { place: Number(e.target.value) })}
                   className="w-16 bg-[#0f1117] border border-white/10 rounded-lg px-2 py-1.5 text-white text-sm tabular-nums focus:outline-none"
                 />
-                <input
+                <input aria-label="Payout percent"
                   type="number"
                   min={0}
                   max={100}

@@ -59,7 +59,7 @@ export function EnterResultsForm({
         {rows.map((row, i) => (
           <div key={i} className="flex items-center gap-2">
             <span className="text-gray-400 text-sm w-6 text-right">{row.position}</span>
-            <select
+            <select aria-label="Player"
               value={row.playerId}
               onChange={(e) => updateRow(i, "playerId", Number(e.target.value))}
               className="flex-1 bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-[#4B3DFF]"
@@ -71,7 +71,7 @@ export function EnterResultsForm({
                 </option>
               ))}
             </select>
-            <input
+            <input aria-label="Finish position"
               type="number"
               min={1}
               value={row.position}
@@ -103,7 +103,7 @@ export function EnterResultsForm({
           <div className="space-y-2 mb-3">
             {bonusRows.map((row, i) => (
               <div key={i} className="flex flex-col sm:flex-row sm:items-center gap-2 border-b border-white/5 pb-2 last:border-0 sm:border-0 sm:pb-0">
-                <select
+                <select aria-label="Bonus player"
                   value={row.playerId}
                   onChange={(e) => updateBonus(i, "playerId", Number(e.target.value))}
                   className="w-full sm:flex-1 bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-[#4B3DFF]"

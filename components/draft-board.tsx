@@ -1127,7 +1127,7 @@ export function DraftBoard({ leagueId, draft, members, pickOwnerOverrides = [], 
                     </button>
                   ))}
                 </div>
-                <input
+                <input aria-label="Search players"
                   type="text"
                   placeholder="Search..."
                   value={search}
@@ -1571,7 +1571,7 @@ export function DraftBoard({ leagueId, draft, members, pickOwnerOverrides = [], 
                   </button>
                 ))}
               </div>
-              <input
+              <input aria-label="Search players"
                 type="text"
                 autoFocus
                 placeholder="Search players..."

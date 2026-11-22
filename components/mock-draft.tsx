@@ -1059,7 +1059,7 @@ export function MockDraft({
                     </button>
                   ))}
                 </div>
-                <input
+                <input aria-label="Search players"
                   type="text"
                   placeholder="Search..."
                   value={search}
