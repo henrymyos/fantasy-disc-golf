@@ -550,12 +550,12 @@ export async function reorderWaiverClaims(leagueId: number, orderedClaimIds: num
     .eq("status", "pending");
   const mineIds = new Set((mine ?? []).map((c) => c.id));
 
-  let order = 1;
-  for (const id of orderedClaimIds) {
-    if (!mineIds.has(id)) continue;
-    await admin.from("waiver_claims").update({ claim_order: order }).eq("id", id);
-    order++;
-  }
+  // Independent row updates, so send them together instead of one round trip each.
+  await Promise.all(
+    orderedClaimIds
+      .filter((id) => mineIds.has(id))
+      .map((id, i) => admin.from("waiver_claims").update({ claim_order: i + 1 }).eq("id", id)),
+  );
 
   revalidatePath(`/league/${leagueId}/lineups`);
 }
@@ -737,9 +737,9 @@ export async function optimizeLineup(leagueId: number): Promise<void> {
     .update({ is_starter: false, lineup_order: null })
     .eq("league_id", leagueId)
     .eq("team_id", member.id);
-  for (const p of picked) {
-    await admin.from("rosters").update({ is_starter: true, lineup_order: p.order }).eq("id", p.id);
-  }
+  await Promise.all(
+    picked.map((p) => admin.from("rosters").update({ is_starter: true, lineup_order: p.order }).eq("id", p.id)),
+  );
 
   revalidatePath(`/league/${leagueId}/lineups`);
   revalidatePath(`/league/${leagueId}`);
