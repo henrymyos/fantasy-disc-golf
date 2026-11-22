@@ -35,11 +35,9 @@ async function resequenceDraftPositions(admin: AdminClient, leagueId: number) {
     .eq("league_id", leagueId)
     .not("draft_position", "is", null)
     .order("draft_position", { ascending: true });
-  let pos = 1;
-  for (const m of members ?? []) {
-    await admin.from("league_members").update({ draft_position: pos }).eq("id", m.id);
-    pos++;
-  }
+  await Promise.all(
+    (members ?? []).map((m, i) => admin.from("league_members").update({ draft_position: i + 1 }).eq("id", m.id)),
+  );
 }
 
 /** Commissioner-only: hand the commissioner role to another member. */
