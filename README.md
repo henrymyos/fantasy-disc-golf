@@ -4,6 +4,15 @@ Season-long fantasy leagues for the Disc Golf Pro Tour. Draft MPO and FPO pros, 
 
 Live: https://fantasy-disc-golf-seven.vercel.app
 
+<p>
+  <img src="docs/screenshots/login-1440.png" alt="Disc Fantasy sign-in page at desktop width" width="640">
+  <img src="docs/screenshots/login-390.png" alt="Disc Fantasy sign-in page at phone width" width="180">
+</p>
+
+The live site's sign-in page at 1440 px and 390 px. Everything past sign-in is league data, so it isn't shown here.
+
+**Stack:** Next.js 16 (App Router, React 19), Tailwind v4, Supabase (Postgres, Auth, RLS), Vercel (hosting and crons), web push, optional Resend email.
+
 ## Features
 
 - **Drafts:** snake or auction, a live draft room with a pick timer, optional third-round reversal, traded draft picks, bots for empty seats, postpone/resume, and pre-draft reminders (1 day and 1 hour out).
@@ -27,6 +36,14 @@ Live: https://fantasy-disc-golf-seven.vercel.app
   - `draft-reminders`: sends the 1-day and 1-hour pre-draft reminders (idempotent, safe to run often).
 - **Notifications:** web push with VAPID keys (`lib/push.ts`); email through Resend when `RESEND_API_KEY` is set (`lib/notifications.ts`).
 - Database types live in `lib/supabase/database.types.ts`; regenerate with `npm run db:types`.
+
+## Schema and RLS decisions
+
+- **Schema:** `supabase-schema.sql` is the base (profiles, players, leagues, league_members, rosters, tournaments, tournament_results, matchups, drafts, draft_picks, trades, trade_players, waiver_claims). Each later change is a dated migration in `scripts/*.sql`, applied in filename order. There is no migration-tracking table, so run each file once.
+- **RLS is on for every table** (`players` was missing its `enable row level security` line in the base file until 2026-12-17). Reads are scoped to league membership: a user sees a league, its teams, rosters, matchups, drafts and trades only if they have a `league_members` row in it. `players` and `profiles` are publicly readable; users write only their own profile.
+- **Writes the user owns go through RLS;** commissioner-only writes (league settings, matchups, results) check `commissioner_id = auth.uid()`.
+- **Contended or cross-user writes run server-side with the service-role client** (`lib/supabase/admin.ts`): draft and mock-draft picks, waivers, roster transactions and crons. The claim RPCs (`claim_draft_pick`, `claim_mock_pick`) are revoked from `anon`/`authenticated` and granted only to `service_role` (`scripts/2026-06-lock-down-claim-rpcs.sql`), so they can't be called from the public REST API.
+- **SECURITY DEFINER functions** have a fixed `search_path`; `handle_new_user` (the signup trigger) is not callable by clients, and the `get_my_league_ids()` helper used inside policies is granted to `authenticated` only (`scripts/2026-05-rls-hardening.sql`).
 
 ## Live-scoring data flow
 
