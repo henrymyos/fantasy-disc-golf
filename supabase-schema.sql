@@ -155,6 +155,7 @@ create table if not exists waiver_claims (
 -- =============================================
 
 alter table profiles enable row level security;
+alter table players enable row level security;
 alter table leagues enable row level security;
 alter table league_members enable row level security;
 alter table rosters enable row level security;
