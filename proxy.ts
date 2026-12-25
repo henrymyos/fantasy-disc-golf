@@ -45,6 +45,8 @@ export async function proxy(request: NextRequest) {
     // a brand-new invitee can see the league and sign up. Note this is distinct
     // from the in-app /league/join form, which stays auth-gated.
     pathname.startsWith("/join") ||
+    // No-login mock draft; runs in the browser only.
+    pathname === "/try" ||
     pathname === "/";
 
   if (!user && !isPublicRoute) {

@@ -13,7 +13,7 @@ import {
   getMockDraftState,
 } from "@/actions/mock-drafts";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
-import type { MockSeats } from "@/lib/mock-draft-types";
+import { mockBotPick, type MockSeats } from "@/lib/mock-draft-types";
 
 type Player = {
   id: number;
@@ -44,6 +44,7 @@ const PANEL_HEIGHTS: Record<PanelSize, number> = { small: 180, medium: 300, larg
 const PANEL_ORDER: PanelSize[] = ["small", "medium", "large"];
 
 const BOT_PICK_DELAY_MS = 1000;
+const DEMO_BOT_PICK_DELAY_MS = 400;
 // Backstop refresh for shared drafts in case a Realtime event is dropped.
 const SHARED_POLL_MS = 4000;
 
@@ -108,6 +109,8 @@ type Props = {
     hostId?: string;
     seats?: MockSeats;
   };
+  /** Public /try page: solo only, never calls a server action, nothing is saved. */
+  demo?: boolean;
 };
 
 export function MockDraft({
@@ -120,7 +123,9 @@ export function MockDraft({
   thirdRoundReversal = false,
   currentUserId,
   initialMockDraft,
+  demo = false,
 }: Props) {
+  const botDelayMs = demo ? DEMO_BOT_PICK_DELAY_MS : BOT_PICK_DELAY_MS;
   // A completed initial draft is shown read-only; an in-progress one is
   // resumed in editable mode.
   const isReadOnly = !!initialMockDraft && initialMockDraft.status === "complete";
@@ -267,7 +272,8 @@ export function MockDraft({
   function start() {
     setPicks(buildEmptyBoard());
     setCurrentPickIndex(0);
-    setPhase("lobby");
+    // The lobby only exists to share a link, which the demo can't do.
+    setPhase(demo ? "drafting" : "lobby");
   }
 
   function makePick(playerId: number) {
@@ -292,45 +298,16 @@ export function MockDraft({
     setCurrentPickIndex((idx) => idx + 1);
   }
 
-  // Pick a player for the bot on the clock. Instead of blindly taking the top
-  // overall-ranked player, the bot respects its target roster composition so
-  // it doesn't (e.g.) draft 7 FPO when the lineup only fits 2.
-  // Target = starters + bench split proportionally to the starter ratio
-  // (so 4 MPO / 2 FPO starters with 4 bench slots → 7 MPO / 3 FPO total).
   const pickForBot = useCallback(
-    (teamIndex: number): number | undefined => {
-      let mpoCount = 0;
-      let fpoCount = 0;
-      for (const p of picks) {
-        if (p.teamIndex !== teamIndex || p.playerId == null) continue;
-        const div = playerById[p.playerId]?.division;
-        if (div === "MPO") mpoCount++;
-        else if (div === "FPO") fpoCount++;
-      }
-
-      const totalStarters = mpoStarters + fpoStarters;
-      const benchSize = Math.max(0, rosterSize - totalStarters);
-      const benchMpo = totalStarters > 0 ? Math.round((benchSize * mpoStarters) / totalStarters) : 0;
-      const benchFpo = benchSize - benchMpo;
-      const mpoTarget = mpoStarters + benchMpo;
-      const fpoTarget = fpoStarters + benchFpo;
-
-      // Pool of available players whose division still has a slot. If both
-      // divisions are already at target (rounding quirk) fall back to the full
-      // list so the bot still makes a pick.
-      const eligible = availableSorted.filter(
-        (p) =>
-          (p.division === "MPO" && mpoCount < mpoTarget) ||
-          (p.division === "FPO" && fpoCount < fpoTarget),
-      );
-      const pool = eligible.length > 0 ? eligible : availableSorted;
-
-      // Mostly take the top of the pool (75%), occasionally reach for #2-#4 so
-      // mock drafts feel less robotic. Weights: 75 / 15 / 7 / 3.
-      const r = Math.random();
-      const idx = r < 0.75 ? 0 : r < 0.9 ? 1 : r < 0.97 ? 2 : 3;
-      return pool[Math.min(idx, pool.length - 1)]?.id;
-    },
+    (teamIndex: number): number | undefined =>
+      mockBotPick(
+        picks
+          .filter((p) => p.teamIndex === teamIndex && p.playerId != null)
+          .map((p) => playerById[p.playerId!])
+          .filter(Boolean),
+        availableSorted,
+        { mpoStarters, fpoStarters, rosterSize },
+      ),
     [picks, playerById, availableSorted, mpoStarters, fpoStarters, rosterSize],
   );
 
@@ -350,7 +327,7 @@ export function MockDraft({
     botTimer.current = setTimeout(() => {
       const pid = pickForBot(onClockTeamIndex);
       if (pid != null) makePick(pid);
-    }, BOT_PICK_DELAY_MS);
+    }, botDelayMs);
 
     return () => {
       if (botTimer.current) clearTimeout(botTimer.current);
@@ -441,8 +418,10 @@ export function MockDraft({
   useEffect(() => {
     if (phase !== "drafting" || !boardRef.current) return;
     const row = boardRef.current.querySelector<HTMLDivElement>(`[data-round="${currentRound}"]`);
-    if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [currentRound, phase]);
+    // Aim at the viewer's own cell: scrolling the whole row pulled the board back to Team 1.
+    const target = (myTeamIndex >= 0 && row?.children[myTeamIndex + 1]) || row;
+    target?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [currentRound, phase, myTeamIndex]);
 
   // On mobile the board scrolls horizontally; nudge the viewer's own team
   // column into view once the board is shown so they don't have to hunt for it.
@@ -454,7 +433,7 @@ export function MockDraft({
   // Autosave solo drafts during drafting (debounced) and once on completion.
   // Shared drafts are persisted server-side on every action, so they skip this.
   useEffect(() => {
-    if (isReadOnly || isShared) return;
+    if (demo || isReadOnly || isShared) return;
     if (phase === "setup" || phase === "lobby") return;
     if (phase === "complete" && hasSavedRef.current) return;
 
@@ -494,7 +473,7 @@ export function MockDraft({
     return () => {
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
     };
-  }, [phase, isReadOnly, isShared, leagueId, myDraftPosition, numTeams, rosterSize, picks, thirdRoundReversal]);
+  }, [phase, demo, isReadOnly, isShared, leagueId, myDraftPosition, numTeams, rosterSize, picks, thirdRoundReversal]);
 
   // Promote the draft to a shareable lobby and copy the invite link. Creates
   // the row on first share. Host only.
@@ -611,15 +590,17 @@ export function MockDraft({
     return (
       <div className="max-w-2xl space-y-6">
         <div>
-          <Link
-            href={`/league/${leagueId}/mock-draft`}
-            className="text-gray-400 hover:text-white text-sm transition inline-block mb-4"
-          >
-            ← Mock Drafts
-          </Link>
+          {!demo && (
+            <Link
+              href={`/league/${leagueId}/mock-draft`}
+              className="text-gray-400 hover:text-white text-sm transition inline-block mb-4"
+            >
+              ← Mock Drafts
+            </Link>
+          )}
           <h2 className="text-white font-bold text-xl">Mock Draft</h2>
           <p className="text-gray-400 text-sm mt-1">
-            {numTeams} teams · {rosterSize} rounds · snake order{thirdRoundReversal ? " (3rd-round reversal)" : ""} · bots take {(BOT_PICK_DELAY_MS / 1000).toFixed(0)}s per pick
+            {numTeams} teams · {rosterSize} rounds · snake order{thirdRoundReversal ? " (3rd-round reversal)" : ""} · {demo ? "you against bots" : `bots take ${(BOT_PICK_DELAY_MS / 1000).toFixed(0)}s per pick`}
           </p>
         </div>
 
@@ -637,6 +618,7 @@ export function MockDraft({
                   <button
                     key={pos}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => setMyDraftPosition(pos)}
                     className={`py-3 rounded-lg text-sm font-bold transition border ${
                       selected
@@ -656,7 +638,7 @@ export function MockDraft({
             onClick={start}
             className="w-full bg-[#36D7B7] hover:bg-[#2bc4a6] text-black font-bold py-3 rounded-lg transition"
           >
-            Continue
+            {demo ? "Start draft" : "Continue"}
           </button>
         </div>
       </div>
@@ -670,14 +652,16 @@ export function MockDraft({
   const canEnlarge = panelIdx < PANEL_ORDER.length - 1;
   const canShrink = panelIdx > 0;
   const panelHeight = PANEL_HEIGHTS[panelSize];
-  const showPanel = phase !== "lobby";
+  // The demo ends on a results card that lists the team, so the panel goes away.
+  const demoDone = demo && phase === "complete";
+  const showPanel = phase !== "lobby" && !demoDone;
 
   return (
     <div className="space-y-4" style={{ paddingBottom: (showPanel ? panelHeight : 0) + 32 }}>
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          {isReadOnly ? (
+          {demo ? null : isReadOnly ? (
             <Link
               href={`/league/${leagueId}/mock-draft`}
               className="text-gray-400 hover:text-white text-sm transition inline-block mb-1"
@@ -726,6 +710,31 @@ export function MockDraft({
           </span>
         </div>
       </div>
+
+      {demoDone && (
+        <div className="bg-[#1a1d23] border border-[#36D7B7]/30 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap px-3 lg:px-6">
+            <h3 className="text-[#36D7B7] font-bold">Your team</h3>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setPhase("setup");
+              }}
+              className="bg-[#4B3DFF] hover:bg-[#3a2eff] text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition"
+            >
+              Draft again
+            </button>
+          </div>
+          <TeamList
+            picks={myPicks}
+            playerById={playerById}
+            mpoSlots={mpoStarters}
+            fpoSlots={fpoStarters}
+            rosterSize={rosterSize}
+          />
+        </div>
+      )}
 
       {/* Lobby controls */}
       {phase === "lobby" && (
@@ -987,7 +996,10 @@ export function MockDraft({
       {/* Tabbed bottom panel: Available / My Team — hidden in the lobby. */}
       {showPanel && (
       <div
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+4rem)] md:bottom-0 left-0 md:left-14 lg:left-56 right-0 z-40 bg-[#0f1117]/95 backdrop-blur-sm border-t border-white/5 flex flex-col transition-[height] duration-200"
+        className={`fixed ${
+          // The app's bottom nav and sidebar aren't on the public page.
+          demo ? "bottom-0 left-0 pb-[env(safe-area-inset-bottom)]" : "bottom-[calc(env(safe-area-inset-bottom)+4rem)] md:bottom-0 left-0 md:left-14 lg:left-56"
+        } right-0 z-40 bg-[#0f1117]/95 backdrop-blur-sm border-t border-white/5 flex flex-col transition-[height] duration-200`}
         style={{ height: panelHeight }}
       >
           {/* Tab header */}
@@ -1099,7 +1111,7 @@ export function MockDraft({
         </div>
       )}
 
-      {phase === "complete" && !isReadOnly && (
+      {phase === "complete" && !isReadOnly && !demo && (
         <div className="bg-[#36D7B7]/10 border border-[#36D7B7]/30 rounded-2xl p-5 flex items-center justify-between gap-4 flex-wrap">
           <div>
             <p className="text-[#36D7B7] font-bold">Mock draft complete</p>
@@ -1170,8 +1182,9 @@ function AvailableList({
             {isMyTurn ? (
               <button
                 type="button"
+                aria-label={`Draft ${player.name}`}
                 onClick={() => onPick(player.id)}
-                className="text-xs bg-[#4B3DFF] hover:bg-[#3a2ee0] text-white px-3 py-1 rounded-full transition shrink-0 -mr-2"
+                className="relative after:absolute after:-inset-2 text-xs bg-[#4B3DFF] hover:bg-[#3a2ee0] text-white px-3 py-1 rounded-full transition shrink-0 -mr-2"
               >
                 Draft
               </button>

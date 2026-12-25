@@ -35,3 +35,45 @@ export function mockTeamIndexForPick(
   const slot = pickIndex % numTeams;
   return mockRoundReversed(round, thirdRoundReversal) ? numTeams - 1 - slot : slot;
 }
+
+type BotPlayer = { id: number; division: "MPO" | "FPO" };
+
+/**
+ * Pick a player for the bot on the clock. Instead of blindly taking the top
+ * overall-ranked player, the bot respects its target roster composition so it
+ * doesn't (e.g.) draft 7 FPO when the lineup only fits 2.
+ * Target = starters + bench split proportionally to the starter ratio
+ * (so 4 MPO / 2 FPO starters with 4 bench slots → 7 MPO / 3 FPO total).
+ * `available` must be sorted best first; `roster` is what the team already has.
+ */
+export function mockBotPick(
+  roster: BotPlayer[],
+  available: BotPlayer[],
+  { mpoStarters, fpoStarters, rosterSize }: { mpoStarters: number; fpoStarters: number; rosterSize: number },
+  random: () => number = Math.random,
+): number | undefined {
+  const mpoCount = roster.filter((p) => p.division === "MPO").length;
+  const fpoCount = roster.filter((p) => p.division === "FPO").length;
+
+  const totalStarters = mpoStarters + fpoStarters;
+  const benchSize = Math.max(0, rosterSize - totalStarters);
+  const benchMpo = totalStarters > 0 ? Math.round((benchSize * mpoStarters) / totalStarters) : 0;
+  const mpoTarget = mpoStarters + benchMpo;
+  const fpoTarget = fpoStarters + (benchSize - benchMpo);
+
+  // Pool of available players whose division still has a slot. If both
+  // divisions are already at target (rounding quirk) fall back to the full
+  // list so the bot still makes a pick.
+  const eligible = available.filter(
+    (p) =>
+      (p.division === "MPO" && mpoCount < mpoTarget) ||
+      (p.division === "FPO" && fpoCount < fpoTarget),
+  );
+  const pool = eligible.length > 0 ? eligible : available;
+
+  // Mostly take the top of the pool (75%), occasionally reach for #2-#4 so
+  // mock drafts feel less robotic. Weights: 75 / 15 / 7 / 3.
+  const r = random();
+  const idx = r < 0.75 ? 0 : r < 0.9 ? 1 : r < 0.97 ? 2 : 3;
+  return pool[Math.min(idx, pool.length - 1)]?.id;
+}

@@ -5,11 +5,11 @@ Season-long fantasy leagues for the Disc Golf Pro Tour. Draft MPO and FPO pros, 
 Live: https://fantasy-disc-golf-seven.vercel.app
 
 <p>
-  <img src="docs/screenshots/login-1440.png" alt="Disc Fantasy sign-in page at desktop width" width="640">
-  <img src="docs/screenshots/login-390.png" alt="Disc Fantasy sign-in page at phone width" width="180">
+  <img src="docs/screenshots/home-1440.png" alt="Disc Fantasy front page at desktop width" width="640">
+  <img src="public/demo/draft-board.png" alt="No-login mock draft on a phone" width="180">
 </p>
 
-The live site's sign-in page at 1440 px and 390 px. Everything past sign-in is league data, so it isn't shown here.
+No account needed for a look: the front page has a [mock draft against bots](https://fantasy-disc-golf-seven.vercel.app/try). League data stays behind sign-in; the league screenshots on the front page use made-up teams, events and scores.
 
 **Stack:** Next.js 16 (App Router, React 19), Tailwind v4, Supabase (Postgres, Auth, RLS), Vercel (hosting and crons), web push, optional Resend email.
 
@@ -17,6 +17,7 @@ The live site's sign-in page at 1440 px and 390 px. Everything past sign-in is l
 
 - **Drafts:** snake or auction, a live draft room with a pick timer, optional third-round reversal, traded draft picks, bots for empty seats, postpone/resume, and pre-draft reminders (1 day and 1 hour out).
 - **Mock drafts:** practice against bots with the league's settings; saved and shareable.
+- **Public mock draft:** `/try` runs the same draft board in the browser with no login. Players come from `lib/demo/players.json` (names, divisions, PDGA world ranks; refresh with `node --env-file=.env.local scripts/export-demo-players.mjs`), and nothing is saved.
 - **Live scoring:** round-by-round fantasy points during tournaments, with per-league scoring rules (placement, birdies, bogeys, eagles, tournament bonuses).
 - **Season play:** weekly lineups with lineup lock, head-to-head matchups with projections, standings, playoffs, weekly recaps and a league archive.
 - **Roster moves:** trades (players and picks), waivers with claim order, free agency, keepers and a watchlist.
@@ -79,7 +80,7 @@ Needs Node 20+ and a Supabase project (the free tier is fine).
 4. `npm run dev`, open http://localhost:3000 and sign up.
 5. Run a cron by hand: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/sync-pdga`
 
-Checks: `npm test` (draft order, playoffs, scoring and standings), `npm run lint`, `npm run build`.
+Checks: `npm test` (draft order, mock draft bots, playoffs, scoring and standings), `npm run lint`, `npm run build`.
 
 ## Stripe dues: off by design
 
