@@ -14,6 +14,8 @@ import {
 } from "@/actions/mock-drafts";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { mockBotPick, type MockSeats } from "@/lib/mock-draft-types";
+import { starterNeeds } from "@/lib/demo/season";
+import { DemoBest, DemoResults } from "@/components/demo-results";
 
 type Player = {
   id: number;
@@ -109,7 +111,7 @@ type Props = {
     hostId?: string;
     seats?: MockSeats;
   };
-  /** Public /try page: solo only, never calls a server action, nothing is saved. */
+  /** Public /try page: solo only, never calls a server action, and only the best result is kept, in the browser. */
   demo?: boolean;
 };
 
@@ -155,6 +157,7 @@ export function MockDraft({
     return firstEmpty === -1 ? numTeams * rosterSize : firstEmpty;
   });
   const [divTab, setDivTab] = useState<DivisionTab>("all");
+  const [mustDraftSeen, setMustDraftSeen] = useState<"MPO" | "FPO" | null>(null);
   const [bottomTab, setBottomTab] = useState<BottomTab>(isReadOnly ? "team" : "available");
   const [search, setSearch] = useState<string>("");
   const [panelSize, setPanelSize] = useState<PanelSize>("medium");
@@ -240,6 +243,20 @@ export function MockDraft({
   const currentRound = Math.floor(currentPick / numTeams) + 1;
   const seatedCount = Object.keys(seats).length;
 
+  const myPicks = picks.filter((p) => p.teamIndex === myTeamIndex && p.playerId != null);
+  const slots = useMemo(() => ({ MPO: mpoStarters, FPO: fpoStarters }), [mpoStarters, fpoStarters]);
+  // Demo only: the last picks have to fill the empty starter slots.
+  const { needs, tight, mustDraft } = starterNeeds(
+    demo ? myPicks.map((p) => playerById[p.playerId!]) : [], slots, rosterSize,
+  );
+  if (demo && phase === "drafting" && mustDraft !== mustDraftSeen) {
+    setMustDraftSeen(mustDraft);
+    if (mustDraft) {
+      setDivTab(mustDraft === "MPO" ? "mpo" : "fpo");
+      setSearch("");
+    }
+  }
+
   /** Display label + "is this me" for a team column / seat. */
   const labelForTeam = useCallback(
     (teamIdx: number): { text: string; mine: boolean; bot: boolean } => {
@@ -289,6 +306,7 @@ export function MockDraft({
     }
 
     if (currentPickIndex >= totalPicks) return;
+    if (demo && isMyTurn && mustDraft && playerById[playerId].division !== mustDraft) return;
     setPicks((prev) => {
       const next = [...prev];
       if (next[currentPickIndex].playerId != null) return prev;
@@ -427,8 +445,9 @@ export function MockDraft({
   // column into view once the board is shown so they don't have to hunt for it.
   useEffect(() => {
     if (phase === "setup" || myTeamIndex < 0) return;
+    if (demo && phase === "complete") return; // the page goes to the grade instead
     myColRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [phase, myTeamIndex]);
+  }, [phase, myTeamIndex, demo]);
 
   // Autosave solo drafts during drafting (debounced) and once on completion.
   // Shared drafts are persisted server-side on every action, so they skip this.
@@ -602,6 +621,7 @@ export function MockDraft({
           <p className="text-gray-400 text-sm mt-1">
             {numTeams} teams · {rosterSize} rounds · snake order{thirdRoundReversal ? " (3rd-round reversal)" : ""} · {demo ? "you against bots" : `bots take ${(BOT_PICK_DELAY_MS / 1000).toFixed(0)}s per pick`}
           </p>
+          {demo && <DemoBest />}
         </div>
 
         <div className="bg-[#1a1d23] rounded-2xl p-5 border border-white/5 space-y-4">
@@ -646,8 +666,6 @@ export function MockDraft({
   }
 
   // ── LOBBY / DRAFTING / COMPLETE PHASES ────────────────────────────────────
-  const myPicks = picks.filter((p) => p.teamIndex === myTeamIndex && p.playerId != null);
-
   const panelIdx = PANEL_ORDER.indexOf(panelSize);
   const canEnlarge = panelIdx < PANEL_ORDER.length - 1;
   const canShrink = panelIdx > 0;
@@ -712,20 +730,18 @@ export function MockDraft({
       </div>
 
       {demoDone && (
-        <div className="bg-[#1a1d23] border border-[#36D7B7]/30 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between gap-3 flex-wrap px-3 lg:px-6">
-            <h3 className="text-[#36D7B7] font-bold">Your team</h3>
-            <button
-              type="button"
-              onClick={() => {
-                setSearch("");
-                setPhase("setup");
-              }}
-              className="bg-[#4B3DFF] hover:bg-[#3a2eff] text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition"
-            >
-              Draft again
-            </button>
-          </div>
+        <DemoResults
+          picks={picks}
+          players={players}
+          me={myTeamIndex}
+          slots={slots}
+          onDraftAgain={() => {
+            setSearch("");
+            setDivTab("all");
+            setBottomTab("available");
+            setPhase("setup");
+          }}
+        >
           <TeamList
             picks={myPicks}
             playerById={playerById}
@@ -733,7 +749,7 @@ export function MockDraft({
             fpoSlots={fpoStarters}
             rosterSize={rosterSize}
           />
-        </div>
+        </DemoResults>
       )}
 
       {/* Lobby controls */}
@@ -1088,6 +1104,18 @@ export function MockDraft({
             )}
           </div>
 
+          {demo && (
+            <p
+              role="status"
+              className={`px-3 lg:px-6 py-1.5 text-xs shrink-0 border-b border-white/5 ${tight ? "text-[#F5B841] font-semibold" : "text-gray-300"}`}
+            >
+              {needs.MPO + needs.FPO === 0
+                ? "Your starting lineup is full"
+                : `Still need: ${[needs.MPO && `${needs.MPO} MPO`, needs.FPO && `${needs.FPO} FPO`].filter(Boolean).join(", ")}`}
+              {mustDraft && `. You can only draft ${mustDraft} now`}
+            </p>
+          )}
+
           {/* Body */}
           <div className="overflow-y-auto flex-1">
             {bottomTab === "available" ? (
@@ -1096,6 +1124,7 @@ export function MockDraft({
                 divTab={divTab}
                 search={search}
                 isMyTurn={isMyTurn && phase === "drafting" && !pickPending}
+                onlyDivision={demo ? mustDraft : null}
                 onPick={makePick}
               />
             ) : (
@@ -1152,12 +1181,15 @@ function AvailableList({
   divTab,
   search,
   isMyTurn,
+  onlyDivision,
   onPick,
 }: {
   players: Player[];
   divTab: DivisionTab;
   search: string;
   isMyTurn: boolean;
+  /** Demo: the one division that can still be drafted, or null for both. */
+  onlyDivision: "MPO" | "FPO" | null;
   onPick: (id: number) => void;
 }) {
   const filtered = players
@@ -1179,7 +1211,7 @@ function AvailableList({
             key={player.id}
             className="flex items-center gap-3 px-3 lg:px-6 py-2 border-b border-white/5 hover:bg-white/5 transition"
           >
-            {isMyTurn ? (
+            {isMyTurn && (!onlyDivision || player.division === onlyDivision) ? (
               <button
                 type="button"
                 aria-label={`Draft ${player.name}`}

@@ -17,7 +17,7 @@ No account needed for a look: the front page has a [mock draft against bots](htt
 
 - **Drafts:** snake or auction, a live draft room with a pick timer, optional third-round reversal, traded draft picks, bots for empty seats, postpone/resume, and pre-draft reminders (1 day and 1 hour out).
 - **Mock drafts:** practice against bots with the league's settings; saved and shareable.
-- **Public mock draft:** `/try` runs the same draft board in the browser with no login. Players come from `lib/demo/players.json` (names, divisions, PDGA world ranks; refresh with `node --env-file=.env.local scripts/export-demo-players.mjs`), and nothing is saved.
+- **Public mock draft:** `/try` runs the same draft board in the browser with no login. Players come from `lib/demo/players.json` (names, divisions, PDGA world ranks; refresh with `node --env-file=.env.local scripts/export-demo-players.mjs`). The draft ends with a grade and a simulated season (`lib/demo/season.ts`); only the best finish and grade are kept, in the browser.
 - **Live scoring:** round-by-round fantasy points during tournaments, with per-league scoring rules (placement, birdies, bogeys, eagles, tournament bonuses).
 - **Season play:** weekly lineups with lineup lock, head-to-head matchups with projections, standings, playoffs, weekly recaps and a league archive.
 - **Roster moves:** trades (players and picks), waivers with claim order, free agency, keepers and a watchlist.
