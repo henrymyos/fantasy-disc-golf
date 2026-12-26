@@ -47,6 +47,16 @@ body {
   display: none;
 }
 
+/* Mock draft title win (components/demo-results.tsx); hidden with reduced motion. */
+.demo-confetti {
+  opacity: 0;
+  animation: demo-confetti 1.8s ease-in both;
+}
+@keyframes demo-confetti {
+  from { opacity: 1; transform: translateY(-20px); }
+  to { opacity: 0; transform: translateY(420px) rotate(540deg); }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

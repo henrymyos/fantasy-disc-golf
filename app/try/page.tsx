@@ -5,7 +5,7 @@ import players from "@/lib/demo/players.json";
 
 export const metadata: Metadata = {
   title: "Try a mock draft · Disc Fantasy",
-  description: "Draft a fantasy disc golf team against seven bots. No account needed, and nothing is saved.",
+  description: "Draft a fantasy disc golf team against seven bots. Get a draft grade, then play the season. No account needed.",
 };
 
 type DemoPlayer = (typeof players)[number] & { division: "MPO" | "FPO" };
@@ -24,8 +24,8 @@ export default function TryPage() {
         </div>
         <p className="text-gray-400 text-sm">
           Your lineup needs 4 MPO (open) and 2 FPO (women&apos;s) players, plus 2 on the bench.
-          Players are ranked by their PDGA world rankings from December 2026. Nothing is saved, so a
-          reload starts over.
+          Players are ranked by their PDGA world rankings from December 2026. A reload
+          starts over; only your best finish and grade are kept, on this device.
         </p>
         <MockDraft
           demo
